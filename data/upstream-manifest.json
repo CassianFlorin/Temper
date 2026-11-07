@@ -1,7 +1,7 @@
 {
   "_meta": {
     "source": "https://yyslsxzs.cn/",
-    "syncedAt": "2026-10-24T16:34:49+00:00"
+    "syncedAt": "2026-11-07T07:06:18+00:00"
   },
   "files": [
     {
@@ -87,6 +87,13 @@
       "size": 293896,
       "updatedAt": "2026-10-14T15:21:03",
       "url": "/api/files/2/download"
+    },
+    {
+      "name": "鸣金霆115阶竞速轴属性毕业率进阶计算器0.3.xlsx",
+      "version": "0.3",
+      "size": 291107,
+      "updatedAt": "2026-11-07T12:05:05",
+      "url": "/api/files/14/download"
     }
   ]
 }
