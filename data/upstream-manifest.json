@@ -1,14 +1,14 @@
 {
   "_meta": {
     "source": "https://yyslsxzs.cn/",
-    "syncedAt": "2026-11-07T07:06:18+00:00"
+    "syncedAt": "2026-11-08T07:17:50+00:00"
   },
   "files": [
     {
       "name": "DIY自定义面板计算器.xlsx",
-      "version": "0.10.3",
-      "size": 22646,
-      "updatedAt": "2026-10-24T16:10:29",
+      "version": "0.10.6",
+      "size": 23019,
+      "updatedAt": "2026-11-08T06:02:06",
       "url": "/api/files/12/download"
     },
     {
@@ -41,9 +41,9 @@
     },
     {
       "name": "破竹樽115阶竞速轴属性毕业率进阶计算器.xlsx",
-      "version": "3.8",
-      "size": 387681,
-      "updatedAt": "2026-10-24T16:09:13",
+      "version": "4.0",
+      "size": 387602,
+      "updatedAt": "2026-11-08T06:01:53",
       "url": "/api/files/7/download"
     },
     {
@@ -89,10 +89,10 @@
       "url": "/api/files/2/download"
     },
     {
-      "name": "鸣金霆115阶竞速轴属性毕业率进阶计算器0.3.xlsx",
-      "version": "0.3",
-      "size": 291107,
-      "updatedAt": "2026-11-07T12:05:05",
+      "name": "鸣金霆115阶竞速轴属性毕业率进阶计算器.xlsx",
+      "version": "0.5",
+      "size": 291748,
+      "updatedAt": "2026-11-08T06:01:43",
       "url": "/api/files/14/download"
     }
   ]

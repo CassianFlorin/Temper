@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "generatedAt": "2026-11-07T07:09:13+00:00",
+    "generatedAt": "2026-11-08T07:21:35+00:00",
     "generator": "scripts/excel_codegen/scan_inputs.py",
     "note": "字段名 -> 期望/RD 单元格坐标。unmapped 必须为空或逐项有人工解释;新版式出现未认领格时先补规则再发布。"
   },
@@ -1525,7 +1525,7 @@
         {
           "name": "面板.外功.最小攻击",
           "kind": "number",
-          "default": 4485,
+          "default": 4577.8,
           "cells": {
             "期望": "B2"
           },
@@ -1534,7 +1534,7 @@
         {
           "name": "面板.外功.最大攻击",
           "kind": "number",
-          "default": 3417.6,
+          "default": 3498.2,
           "cells": {
             "期望": "C2"
           },
@@ -1543,7 +1543,7 @@
         {
           "name": "面板.破竹.最小攻击",
           "kind": "number",
-          "default": 539,
+          "default": 563,
           "cells": {
             "期望": "B6"
           },
@@ -1552,7 +1552,7 @@
         {
           "name": "面板.破竹.最大攻击",
           "kind": "number",
-          "default": 1475,
+          "default": 1523,
           "cells": {
             "期望": "C6"
           },
@@ -1579,7 +1579,7 @@
         {
           "name": "面板.无相.最小攻击",
           "kind": "number",
-          "default": 79.2,
+          "default": 92.4,
           "cells": {
             "期望": "B7"
           },
@@ -1588,7 +1588,7 @@
         {
           "name": "精准率",
           "kind": "number",
-          "default": 0.9943,
+          "default": 1.0043,
           "cells": {
             "期望": "B8"
           },
@@ -1597,7 +1597,7 @@
         {
           "name": "会心率",
           "kind": "number",
-          "default": 0.7655,
+          "default": 0.7792,
           "cells": {
             "期望": "B9"
           },
@@ -1606,7 +1606,7 @@
         {
           "name": "会意率",
           "kind": "number",
-          "default": 0.0913,
+          "default": 0.0945,
           "cells": {
             "期望": "B10"
           },
@@ -1705,7 +1705,7 @@
         {
           "name": "固伤加成",
           "kind": "number",
-          "default": 0.6,
+          "default": 0.725,
           "cells": {
             "期望": "B22"
           },
@@ -3519,7 +3519,7 @@
       "inert": {}
     },
     "鸣金霆": {
-      "file": "鸣金霆115阶竞速轴属性毕业率进阶计算器0.3.xlsx",
+      "file": "鸣金霆115阶竞速轴属性毕业率进阶计算器.xlsx",
       "fields": [
         {
           "name": "面板.外功.最小攻击",
@@ -3533,27 +3533,9 @@
         {
           "name": "面板.外功.最大攻击",
           "kind": "number",
-          "default": 7411.6,
+          "default": 7421.1,
           "cells": {
             "期望": "C2"
-          },
-          "block": "面板"
-        },
-        {
-          "name": "面板.外功.穿透",
-          "kind": "number",
-          "default": 58.68,
-          "cells": {
-            "期望": "D2"
-          },
-          "block": "面板"
-        },
-        {
-          "name": "面板.外功.伤害加成",
-          "kind": "number",
-          "default": 0.025,
-          "cells": {
-            "期望": "E2"
           },
           "block": "面板"
         },
@@ -3623,7 +3605,7 @@
         {
           "name": "会意率",
           "kind": "number",
-          "default": 0.4019,
+          "default": 0.4033,
           "cells": {
             "期望": "B10"
           },
@@ -3839,6 +3821,15 @@
           },
           "block": "团队增益",
           "rd_default": "×"
+        },
+        {
+          "name": "第四心法",
+          "kind": "text",
+          "default": "明非通判",
+          "cells": {
+            "期望": "E22"
+          },
+          "block": "心法"
         },
         {
           "name": "秋瞑帖",
