@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "generatedAt": "2026-11-08T07:21:35+00:00",
+    "generatedAt": "2026-11-09T23:01:53+00:00",
     "generator": "scripts/excel_codegen/scan_inputs.py",
     "note": "字段名 -> 期望/RD 单元格坐标。unmapped 必须为空或逐项有人工解释;新版式出现未认领格时先补规则再发布。"
   },
@@ -2709,12 +2709,12 @@
       "inert": {}
     },
     "鸣金影": {
-      "file": "鸣金影115阶竞速轴属性毕业率进阶计算器3.1.xlsx",
+      "file": "鸣金影115阶竞速轴属性毕业率进阶计算器.xlsx",
       "fields": [
         {
           "name": "面板.外功.最小攻击",
           "kind": "number",
-          "default": 1994.8,
+          "default": 2037.1,
           "cells": {
             "期望": "B2"
           },
@@ -2723,7 +2723,7 @@
         {
           "name": "面板.外功.最大攻击",
           "kind": "number",
-          "default": 7191.6,
+          "default": 7409.1,
           "cells": {
             "期望": "C2"
           },
@@ -2741,7 +2741,7 @@
         {
           "name": "面板.鸣金.最小攻击",
           "kind": "number",
-          "default": 539,
+          "default": 563,
           "cells": {
             "期望": "B3"
           },
@@ -2750,7 +2750,7 @@
         {
           "name": "面板.鸣金.最大攻击",
           "kind": "number",
-          "default": 1079,
+          "default": 1127,
           "cells": {
             "期望": "C3"
           },
@@ -2777,7 +2777,7 @@
         {
           "name": "面板.无相.最小攻击",
           "kind": "number",
-          "default": 79.2,
+          "default": 92.4,
           "cells": {
             "期望": "B7"
           },
@@ -2786,7 +2786,7 @@
         {
           "name": "面板.无相.最大攻击",
           "kind": "number",
-          "default": 92.4,
+          "default": 118.8,
           "cells": {
             "期望": "C7"
           },
@@ -2795,7 +2795,7 @@
         {
           "name": "精准率",
           "kind": "number",
-          "default": 0.8229,
+          "default": 0.8296,
           "cells": {
             "期望": "B8"
           },
@@ -2804,7 +2804,7 @@
         {
           "name": "会心率",
           "kind": "number",
-          "default": 0.1825,
+          "default": 0.189,
           "cells": {
             "期望": "B9"
           },
@@ -2813,25 +2813,16 @@
         {
           "name": "会意率",
           "kind": "number",
-          "default": 0.3965,
+          "default": 0.4033,
           "cells": {
             "期望": "B10"
           },
           "block": "标量"
         },
         {
-          "name": "直接会心率",
-          "kind": "number",
-          "default": 0.046,
-          "cells": {
-            "期望": "B11"
-          },
-          "block": "标量"
-        },
-        {
           "name": "直接会意率",
           "kind": "number",
-          "default": 0.023,
+          "default": 0.046,
           "cells": {
             "期望": "B12"
           },
@@ -3048,7 +3039,7 @@
         {
           "name": "第四心法",
           "kind": "text",
-          "default": "易水歌",
+          "default": "月涌方圆",
           "cells": {
             "期望": "E22"
           },
