@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "generatedAt": "2026-11-11T07:47:57+00:00",
+    "generatedAt": "2026-11-17T21:49:10+00:00",
     "generator": "scripts/excel_codegen/scan_inputs.py",
     "note": "字段名 -> 期望/RD 单元格坐标。unmapped 必须为空或逐项有人工解释;新版式出现未认领格时先补规则再发布。"
   },
@@ -3111,7 +3111,7 @@
       "inert": {}
     },
     "鸣金虹": {
-      "file": "鸣金虹115阶竞速轴属性毕业率进阶计算器3.2.xlsx",
+      "file": "鸣金虹115阶竞速轴属性毕业率进阶计算器.xlsx",
       "fields": [
         {
           "name": "面板.外功.最小攻击",
@@ -3732,7 +3732,7 @@
         {
           "name": "战斗时间",
           "kind": "number",
-          "default": 19.9,
+          "default": 17.3,
           "cells": {
             "期望": "I8"
           },
