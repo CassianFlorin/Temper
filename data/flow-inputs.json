@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "generatedAt": "2026-11-17T21:49:10+00:00",
+    "generatedAt": "2026-12-12T06:34:00+00:00",
     "generator": "scripts/excel_codegen/scan_inputs.py",
     "note": "字段名 -> 期望/RD 单元格坐标。unmapped 必须为空或逐项有人工解释;新版式出现未认领格时先补规则再发布。"
   },
@@ -11,7 +11,7 @@
         {
           "name": "面板.外功.最小攻击",
           "kind": "number",
-          "default": 4335.6,
+          "default": 4382.1,
           "cells": {
             "期望": "B2"
           },
@@ -20,7 +20,7 @@
         {
           "name": "面板.外功.最大攻击",
           "kind": "number",
-          "default": 3572.5,
+          "default": 3665.6,
           "cells": {
             "期望": "C2"
           },
@@ -47,7 +47,7 @@
         {
           "name": "面板.牵丝.最大攻击",
           "kind": "number",
-          "default": 1443.8,
+          "default": 1364.6,
           "cells": {
             "期望": "C5"
           },
@@ -83,7 +83,7 @@
         {
           "name": "精准率",
           "kind": "number",
-          "default": 1.0039,
+          "default": 1.0093,
           "cells": {
             "期望": "B8"
           },
@@ -314,7 +314,7 @@
         {
           "name": "第四心法",
           "kind": "text",
-          "default": "春雷篇",
+          "default": "易水歌",
           "cells": {
             "期望": "E22"
           },
@@ -1432,7 +1432,7 @@
         {
           "name": "第三心法",
           "kind": "text",
-          "default": "断石之构",
+          "default": "大唐歌",
           "cells": {
             "期望": "E22"
           },
@@ -1525,7 +1525,7 @@
         {
           "name": "面板.外功.最小攻击",
           "kind": "number",
-          "default": 4577.8,
+          "default": 4619.7,
           "cells": {
             "期望": "B2"
           },
@@ -1534,7 +1534,7 @@
         {
           "name": "面板.外功.最大攻击",
           "kind": "number",
-          "default": 3498.2,
+          "default": 3581.9,
           "cells": {
             "期望": "C2"
           },
@@ -1552,7 +1552,7 @@
         {
           "name": "面板.破竹.最大攻击",
           "kind": "number",
-          "default": 1523,
+          "default": 1443.8,
           "cells": {
             "期望": "C6"
           },
@@ -1588,7 +1588,7 @@
         {
           "name": "精准率",
           "kind": "number",
-          "default": 1.0043,
+          "default": 1.0096,
           "cells": {
             "期望": "B8"
           },
@@ -1825,7 +1825,7 @@
         {
           "name": "第三心法",
           "kind": "text",
-          "default": "断石之构",
+          "default": "燕别云岫",
           "cells": {
             "期望": "E22"
           },
@@ -2164,7 +2164,7 @@
         {
           "name": "战斗时间",
           "kind": "number",
-          "default": 88.5,
+          "default": 83,
           "cells": {
             "期望": "I8"
           },
