@@ -28,6 +28,7 @@ concurrency:
 jobs:
   sync:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     outputs:
       changed: ${{ steps.sync.outputs.changed }}
     steps:
@@ -36,6 +37,8 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: scripts/excel_codegen/requirements.txt
 
       - uses: actions/setup-node@v7
         with:
@@ -44,35 +47,45 @@ jobs:
       - name: 安装依赖
         run: pip install -r scripts/excel_codegen/requirements.txt
 
-      # 小型语义回归先跑,即使上游无更新也能检查发射器的错误传播。
+      # 小型语义回归先跑,即使上游无更新也能检查发射器的错误传播与同步脚本逻辑。
       - name: 公式运行时回归
-        run: python -m unittest discover -s scripts/excel_codegen -p 'test_*.py'
+        id: unit_test
+        run: |
+          python -m unittest discover -s scripts/excel_codegen -p 'test_*.py'
+          python -m unittest discover -s scripts -p 'test_*.py'
 
       - name: 抓取清单并按需下载
         id: sync
+        env:
+          UPSTREAM_BASE_URL: ${{ vars.UPSTREAM_BASE_URL }}
         run: python scripts/sync_upstream.py ${{ inputs.force && '--force' || '' }}
 
       - name: 验收 1/3:公式解析往返
+        id: parse_corpus
         if: steps.sync.outputs.changed == 'true'
         working-directory: scripts/excel_codegen
         run: python parse_corpus.py
 
       - name: 验收 2/3:缓存值金标准
+        id: verify_golden
         if: steps.sync.outputs.changed == 'true'
         working-directory: scripts/excel_codegen
         run: python verify_golden.py
 
       - name: 验收 3/3:优化等价性
+        id: verify_equiv
         if: steps.sync.outputs.changed == 'true'
         working-directory: scripts/excel_codegen
         run: python verify_equiv.py --trials 2
 
       - name: 输入格摘要(unmapped>0 即失败)
+        id: scan_inputs
         if: steps.sync.outputs.changed == 'true'
         working-directory: scripts/excel_codegen
         run: python scan_inputs.py
 
       - name: 运行时模块构建 + 接线验收
+        id: runtime_verify
         if: steps.sync.outputs.changed == 'true'
         working-directory: scripts/excel_codegen
         run: |
@@ -102,6 +115,7 @@ jobs:
           retention-days: 3
 
       - name: 提交 manifest 与输入格摘要
+        id: commit_push
         if: steps.sync.outputs.changed == 'true'
         run: |
           git config user.name "temper-sync[bot]"
@@ -111,28 +125,145 @@ jobs:
             echo "manifest 无实际变化,跳过提交"
           else
             git commit -m "chore: 上游数据同步 $(date -u +%F)"
-            git push
+            git fetch origin main --depth=10
+            git rebase origin/main
+            git push origin HEAD:main
+          fi
+
+      - name: 同步恢复关闭历史失败 issue
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          open_nums=$(gh issue list --label upstream-sync-failure --state open --json number --jq '.[].number')
+          if [ -n "$open_nums" ]; then
+            for num in $open_nums; do
+              gh issue close "$num" --comment "上游同步已恢复正常，自动关闭此告警。查看运行日志：${RUN_URL}"
+            done
           fi
 
       - name: 验收失败开 issue
         if: failure()
         env:
           GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          ERROR_CATEGORY: ${{ steps.sync.outputs.error_category }}
+          ERROR_MESSAGE: ${{ steps.sync.outputs.error_message }}
+          UNIT_TEST_OUTCOME: ${{ steps.unit_test.outcome }}
+          SYNC_OUTCOME: ${{ steps.sync.outcome }}
+          PARSE_CORPUS_OUTCOME: ${{ steps.parse_corpus.outcome }}
+          VERIFY_GOLDEN_OUTCOME: ${{ steps.verify_golden.outcome }}
+          VERIFY_EQUIV_OUTCOME: ${{ steps.verify_equiv.outcome }}
+          SCAN_INPUTS_OUTCOME: ${{ steps.scan_inputs.outcome }}
+          RUNTIME_VERIFY_OUTCOME: ${{ steps.runtime_verify.outcome }}
+          COMMIT_PUSH_OUTCOME: ${{ steps.commit_push.outcome }}
         run: |
-          existing=$(gh issue list --label upstream-sync-failure --state open --json number --jq length)
-          if [ "$existing" = "0" ]; then
+          today=$(date -u +%F)
+          stage="未知阶段"
+          title_suffix="未知失败"
+          hint="请查看运行日志排查具体报错。"
+
+          if [ "$UNIT_TEST_OUTCOME" = "failure" ]; then
+            stage="公式运行时回归 / 同步脚本单元测试"
+            title_suffix="单元测试失败"
+            hint="请检查近期代码改动或测试日志。"
+          elif [ "$SYNC_OUTCOME" = "failure" ]; then
+            case "$ERROR_CATEGORY" in
+              network)
+                stage="抓取上游数据 (network)"
+                title_suffix="上游站点不可达"
+                hint="上游站点超时、宕机或连接失败。若为临时维护，恢复后下次调度会自动关闭本 issue；若持续超过 24 小时，请检查是否更换域名（可通过仓库变量 UPSTREAM_BASE_URL 覆盖）。"
+                ;;
+              tls)
+                stage="抓取上游数据 (tls)"
+                title_suffix="上游 TLS 证书异常"
+                hint="上游域名与 TLS 证书不匹配或证书异常。请检查域名迁移/证书配置，必要时通过仓库变量 UPSTREAM_BASE_URL 切换。"
+                ;;
+              http)
+                stage="抓取上游数据 (http)"
+                title_suffix="上游 HTTP 异常"
+                hint="上游接口返回异常 HTTP 状态码。请检查接口路径、访问限制或反爬策略。"
+                ;;
+              schema)
+                stage="抓取上游数据 (schema)"
+                title_suffix="上游清单结构变化"
+                hint="上游 /api/home 返回内容异常或缺少 xlsx 条目。请检查 scripts/sync_upstream.py 的 fetch_listing。"
+                ;;
+              *)
+                stage="抓取上游数据"
+                title_suffix="抓取失败"
+                hint="抓取阶段发生异常，请查看运行日志与 scripts/sync_upstream.py。"
+                ;;
+            esac
+          elif [ "$PARSE_CORPUS_OUTCOME" = "failure" ]; then
+            stage="验收 1/3:公式解析往返"
+            title_suffix="公式解析失败"
+            hint="可能是上游 xlsx 改了版式或出现新公式语法，请检查运行日志。"
+          elif [ "$VERIFY_GOLDEN_OUTCOME" = "failure" ]; then
+            stage="验收 2/3:缓存值金标准"
+            title_suffix="金标准验收失败"
+            hint="可能是上游 xlsx 改了版式或出现新公式语义，请检查运行日志。"
+          elif [ "$VERIFY_EQUIV_OUTCOME" = "failure" ]; then
+            stage="验收 3/3:优化等价性"
+            title_suffix="等价性验收失败"
+            hint="可能是上游 xlsx 改了版式或优化器触发了边界情况，请检查运行日志。"
+          elif [ "$SCAN_INPUTS_OUTCOME" = "failure" ]; then
+            stage="输入格摘要(unmapped>0 即失败)"
+            title_suffix="输入格映射失败"
+            hint="可能是上游 xlsx 新增或修改了输入格标签，请检查运行日志。"
+          elif [ "$RUNTIME_VERIFY_OUTCOME" = "failure" ]; then
+            stage="运行时模块构建 + 接线验收"
+            title_suffix="运行时验收失败"
+            hint="运行时构建或接线校验未通过，请检查运行日志。"
+          elif [ "$COMMIT_PUSH_OUTCOME" = "failure" ]; then
+            stage="提交 manifest 与输入格摘要"
+            title_suffix="推送失败"
+            hint="可能是远端分支存在冲突或 GITHUB_TOKEN 权限异常，请检查运行日志。"
+          fi
+
+          detail_line=""
+          if [ -n "$ERROR_MESSAGE" ]; then
+            detail_line="- 错误详情：\`${ERROR_MESSAGE}\`"
+          fi
+
+          body="定时同步失败。
+
+          - 失败阶段：${stage}
+          - 错误类别：\`${ERROR_CATEGORY:-n/a}\`
+          ${detail_line}
+          - 运行日志：${RUN_URL}
+
+          排查建议：${hint}
+          修复或上游恢复后，下次调度会自动关闭本 issue，也可手动 workflow_dispatch(force) 重跑。"
+
+          existing_json=$(gh issue list --label upstream-sync-failure --state open --limit 1 --json number,updatedAt)
+          existing_num=$(printf '%s' "$existing_json" | jq -r '.[0].number // empty')
+          existing_updated=$(printf '%s' "$existing_json" | jq -r '.[0].updatedAt // empty' | cut -c1-10)
+
+          if [ -z "$existing_num" ]; then
             gh issue create \
-              --title "上游同步验收失败 $(date -u +%F)" \
+              --title "上游同步失败: ${title_suffix} (${today})" \
               --label upstream-sync-failure \
-              --body "定时同步在抓取或验收阶段失败。抓取失败通常是上游站点结构变了(参考 scripts/sync_upstream.py 的 fetch_listing);验收失败可能是上游 xlsx 改了版式或出现新语法。查看运行日志:${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}。修复后手动 workflow_dispatch(force)重跑。"
+              --body "$body"
+          elif [ "$existing_updated" != "$today" ]; then
+            gh issue comment "$existing_num" --body "### ${today} 仍处于失败状态
+
+          - 失败阶段：${stage}
+          - 错误类别：\`${ERROR_CATEGORY:-n/a}\`
+          ${detail_line}
+          - 运行日志：${RUN_URL}
+
+          ${hint}"
           else
-            echo "已有未关闭的失败 issue,不重复创建"
+            echo "今日已有更新的失败 issue #${existing_num},跳过重复评论"
           fi
 
   deploy:
     needs: sync
     if: needs.sync.outputs.changed == 'true' && vars.DEPLOY_ENABLED == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
